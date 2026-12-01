@@ -2,35 +2,30 @@ name: Daily Horizon Summary
 
 on:
   schedule:
-    # UTC 16:10 = Beijing 00:10. Moved here from 19:00Z on 2026-10-28.
+    # 2026-12-01: ONE EVENT PER HOUR, replacing three fixed slots
+    # (16:10Z / 20:30Z / 02:30Z).
     #
-    # Why: the 2026-10-28 issue only went live at 11:21 Beijing. Two costs stack
-    # up. GitHub queued the 19:00Z slot for 3h50m (measured delays over eight
-    # runs: 2h23m-4h00m), and that run then took 4h31m because 88 of its ~90
-    # six-item analysis batches fell back to per-item calls.
+    # Why the change: measured over the week to 2026-11-30, GitHub fired the
+    # three slots 5-10 hours late and sometimes dropped one outright. On
+    # 2026-11-30 the 16:10Z and 20:30Z slots never arrived, and 2026-12-01 had
+    # no digest at all until it was dispatched by hand; the local Windows
+    # dispatcher had failed that morning too (dial tcp 20.205...:443). With
+    # three slots at roughly 95% delivery, one dropped event costs the day.
     #
-    # Why 16:10Z and no earlier: the post is dated with
-    # `date -u -d '+8 hours'` taken at run start, so a start before 16:00Z would
-    # stamp YESTERDAY's Beijing date on it, find that file already on gh-pages
-    # and make the guard skip the whole day. 16:10 leaves a 10 minute margin and
-    # is not on the hour, because GitHub documents the top of every hour as its
-    # peak queue time.
-    - cron: "10 16 * * *"
-    # Fallbacks (added 2026-10-15; second slot 2026-10-28).
+    # With 24 events a day a drop stops mattering: the next hour brings the
+    # next chance. The extra events are nearly free because the guard in the
+    # first step exits in seconds when the day's post already exists or when
+    # another digest run is still in flight.
     #
-    # Why they exist: on 2026-10-14 the primary was killed mid-run by a runner
-    # shutdown ("The runner has received a shutdown signal") and 2026-10-15
-    # shipped no digest at all; nobody noticed until the reader did. Each
-    # fallback skips itself when the day's post already exists, or when another
-    # digest run is still going, and only generates when the day is missing.
+    # Why :10 and not :00 (unchanged): GitHub documents the top of every hour
+    # as its peak queue time.
     #
-    # Why these slots: a primary at 16:10Z starts (measured) 18:33Z-20:10Z and a
-    # slow run can still be going at 00:40Z, so a fallback has to sit well after
-    # that to be useful instead of colliding. 20:30Z catches a dropped primary
-    # while it is still early morning in Beijing (its own queue delay lands the
-    # start around 23:00Z-02:30Z). 02:30Z is the last net of the day.
-    - cron: "30 20 * * *"
-    - cron: "30 2 * * *"
+    # Date rule (unchanged and important): the post is stamped with
+    # `date -u -d '+8 hours'` taken at run start, so a run before 16:00Z stamps
+    # YESTERDAY's Beijing date, finds that post already on gh-pages and skips
+    # itself. The earlier hours are therefore cheap no-ops that only do real
+    # work when the previous day went missing.
+    - cron: "10 * * * *"
   workflow_dispatch:
     inputs:
       smtp_test_only:
