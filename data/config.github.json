@@ -73,7 +73,7 @@
       "min_score": 80
     },
     "reddit": {
-      "enabled": true,
+      "enabled": false,
       "subreddits": [
         {
           "subreddit": "worldnews",
@@ -159,7 +159,7 @@
       },
       {
         "name": "日经中文网",
-        "url": "https://news.google.com/rss/search?q=site:cn.nikkei.com&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
+        "url": "https://cn.nikkei.com/rss.html",
         "enabled": true,
         "category": "finance"
       },
@@ -171,7 +171,7 @@
       },
       {
         "name": "界面新闻",
-        "url": "https://feedx.net/rss/jiemian.xml",
+        "url": "https://a.jiemian.com/index.php?m=article&a=rss",
         "enabled": true,
         "category": "finance"
       },
