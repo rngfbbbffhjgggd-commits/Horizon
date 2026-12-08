@@ -160,7 +160,7 @@
       {
         "name": "日经中文网",
         "url": "https://cn.nikkei.com/rss.html",
-        "enabled": true,
+        "enabled": false,
         "category": "finance"
       },
       {
