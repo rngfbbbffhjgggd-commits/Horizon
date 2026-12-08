@@ -227,6 +227,16 @@ class OpenAIClient(AIClient):
         if base_url:
             kwargs["base_url"] = base_url
 
+        # 2026-12-08: nothing set a timeout here, so the SDK fell back to its
+        # 600-second default with two internal retries -- a single hung
+        # free-model call could burn 30 minutes. Measured that day: the model's
+        # median latency had risen to ~21s with a 47s tail (12-06 ran at ~19s
+        # per item), and two consecutive runs exhausted the whole 240-minute job
+        # limit without producing a digest. Cap the call so one bad request
+        # fails fast and the chain can move on instead of stalling the run.
+        kwargs["timeout"] = float(os.getenv("HORIZON_MODEL_TIMEOUT_SEC", "120"))
+        kwargs["max_retries"] = int(os.getenv("HORIZON_MODEL_MAX_RETRIES", "1"))
+
         self.client = AsyncOpenAI(**kwargs)
         self.model = config.model
         self.temperature = config.temperature
