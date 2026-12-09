@@ -178,35 +178,16 @@ jobs:
           # cannot finish inside GitHub's 6-hour job limit. Both knobs are
           # read by src/ai/analyzer.py and src/orchestrator.py.
           HORIZON_ANALYSIS_BATCH: "1"
-          HORIZON_MAX_ANALYSIS_ITEMS: "40"
+          HORIZON_MAX_ANALYSIS_ITEMS: "300"
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           SINCE: ${{ env.SINCE }}
         run: |
-          # 2026-12-09 TEMPORARY DIAGNOSTIC. Every run since 2026-12-07 has hit
-          # the 240-minute job limit, and GitHub does not keep stdout for a
-          # cancelled step, so the stall was invisible. Killing the process from
-          # inside (timeout 1200) makes this step FAIL, which preserves the log;
-          # the tee + always() dump below is a second safety net.
-          set +e
           if [ -n "$SINCE" ]; then
-            timeout 1200 uv run horizon --since "$SINCE" 2>&1 | tee /tmp/horizon-run.log
+            uv run horizon --since "$SINCE"
           else
-            timeout 1200 uv run horizon --hours 24 2>&1 | tee /tmp/horizon-run.log
-          fi
-          rc=${PIPESTATUS[0]}
-          echo "horizon exit status: $rc (124 = killed by the 1500s diagnostic cap)"
-          exit "$rc"
-
-      - name: Dump the diagnostic log
-        if: always()
-        run: |
-          if [ -f /tmp/horizon-run.log ]; then
-            echo "=== last 500 lines of the run ==="
-            tail -n 500 /tmp/horizon-run.log
-          else
-            echo "no log file produced"
+            uv run horizon --hours 24
           fi
 
       - name: Set current date as environment variable (Beijing time)
