@@ -235,7 +235,7 @@ class OpenAIClient(AIClient):
         # limit without producing a digest. Cap the call so one bad request
         # fails fast and the chain can move on instead of stalling the run.
         kwargs["timeout"] = float(os.getenv("HORIZON_MODEL_TIMEOUT_SEC", "120"))
-        kwargs["max_retries"] = int(os.getenv("HORIZON_MODEL_MAX_RETRIES", "1"))
+        kwargs["max_retries"] = int(os.getenv("HORIZON_MODEL_MAX_RETRIES", "0"))
 
         self.client = AsyncOpenAI(**kwargs)
         self.model = config.model
