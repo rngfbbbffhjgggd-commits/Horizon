@@ -354,8 +354,13 @@ class ContentAnalyzer:
             return None
         return None
 
+    # 2026-12-09: 3 attempts + backoff turned one hung free-model call into
+    # ~168s. Measured that day: the gateway intermittently drops TCP connects
+    # (42s each), so retrying the same dead item starves every other item and
+    # the whole run dies at the 240-minute cap. One attempt, then skip: the
+    # item scores 0 and the run keeps its throughput.
     @retry(
-        stop=stop_after_attempt(3),
+        stop=stop_after_attempt(1),
         wait=wait_exponential(min=2, max=10)
     )
     async def _analyze_item(self, item: ContentItem) -> None:
