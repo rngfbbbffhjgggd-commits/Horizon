@@ -184,10 +184,29 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           SINCE: ${{ env.SINCE }}
         run: |
+          # 2026-12-09 TEMPORARY DIAGNOSTIC. Every run since 2026-12-07 has hit
+          # the 240-minute job limit, and GitHub does not keep stdout for a
+          # cancelled step, so the stall was invisible. Killing the process from
+          # inside (timeout 1500) makes this step FAIL, which preserves the log;
+          # the tee + always() dump below is a second safety net.
+          set +e
           if [ -n "$SINCE" ]; then
-            uv run horizon --since "$SINCE"
+            timeout 1500 uv run horizon --since "$SINCE" 2>&1 | tee /tmp/horizon-run.log
           else
-            uv run horizon --hours 24
+            timeout 1500 uv run horizon --hours 24 2>&1 | tee /tmp/horizon-run.log
+          fi
+          rc=${PIPESTATUS[0]}
+          echo "horizon exit status: $rc (124 = killed by the 1500s diagnostic cap)"
+          exit "$rc"
+
+      - name: Dump the diagnostic log
+        if: always()
+        run: |
+          if [ -f /tmp/horizon-run.log ]; then
+            echo "=== last 500 lines of the run ==="
+            tail -n 500 /tmp/horizon-run.log
+          else
+            echo "no log file produced"
           fi
 
       - name: Set current date as environment variable (Beijing time)
