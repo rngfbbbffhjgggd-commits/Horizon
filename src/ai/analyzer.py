@@ -119,8 +119,20 @@ class ContentAnalyzer:
         return max(throttle_sec, 0.0)
 
     def _get_concurrency(self) -> int:
-        """Return the configured analysis concurrency, clamped to 1 or above."""
+        """Return the configured analysis concurrency, clamped to 1 or above.
+
+        2026-12-10: ChainedAIClient (the GitHub Actions setup) keeps its links in
+        ``configs`` and exposes no ``config`` of its own, so the previous lookup
+        silently fell back to 1 and every item was analyzed strictly one at a
+        time. Measured that day: 24 items in 25 minutes, each starting exactly
+        when the previous finished. With a 60s-per-item model that is 300
+        minutes for 300 items -- always dead at the 240-minute job cap.
+        """
         config = getattr(self.client, "config", None)
+        if config is None:
+            configs = getattr(self.client, "configs", None)
+            if configs:
+                config = configs[0]
         concurrency = getattr(config, "analysis_concurrency", 1)
         return max(concurrency, 1)
 
