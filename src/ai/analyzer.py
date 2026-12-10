@@ -1,6 +1,7 @@
 """Content analysis using AI."""
 
 import asyncio
+import time
 import json
 import os
 from typing import List, Optional
@@ -237,7 +238,18 @@ class ContentAnalyzer:
 
         async def _process(group: List[ContentItem], index: int, progress_task):
             async with semaphore:
+                started = time.monotonic()
                 await self._analyze_group(group)
+                elapsed = time.monotonic() - started
+                # 2026-12-10: per-item timing. Without it a run that is cancelled
+                # at the job cap leaves no evidence of how many items finished or
+                # how long each one took, which is exactly the blindness that let
+                # this stall hide for four days.
+                print(
+                    f"  analyzed [{index + 1}/{len(groups)}] in {elapsed:.1f}s "
+                    f"({len(group)} item(s))",
+                    flush=True,
+                )
                 if throttle_sec > 0 and index < len(groups) - 1:
                     await asyncio.sleep(throttle_sec)
             progress.advance(progress_task, advance=len(group))
