@@ -178,7 +178,7 @@ jobs:
           # cannot finish inside GitHub's 6-hour job limit. Both knobs are
           # read by src/ai/analyzer.py and src/orchestrator.py.
           HORIZON_ANALYSIS_BATCH: "1"
-          HORIZON_MAX_ANALYSIS_ITEMS: "300"
+          HORIZON_MAX_ANALYSIS_ITEMS: "260"
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
