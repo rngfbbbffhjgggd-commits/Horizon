@@ -43,12 +43,6 @@
         "base_url": "https://api.kilo.ai/api/gateway",
         "api_key_env": "KILO_API_KEY",
         "allow_missing_key": true
-      },
-      {
-        "provider": "openai",
-        "model": "glm-4-flash",
-        "base_url": "https://open.bigmodel.cn/api/paas/v4",
-        "api_key_env": "ZHIPU_API_KEY"
       }
     ]
   },
